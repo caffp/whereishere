@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhereIsHere — Route Geocode Drift &amp; HERE Verification Auditor</title>
+  <meta
+    name="description"
+    content="Audit route planner lat/long coordinates against HERE Maps official geocodes, detect coordinate malformation and drift distance, and split clipboard coordinates automatically."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-left">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.75" />
+            <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" />
+            <circle cx="9.5" cy="14.5" r="2.2" fill="#C93B2B" />
+            <circle cx="14.5" cy="9.5" r="2.2" fill="#007F73" />
+            <path d="M11.1 12.9L12.9 11.1" stroke="#17344E" stroke-width="1.5" stroke-dasharray="1.5 1.5" />
+          </svg>
+        </span>
+        <div class="brand-copy">
+          <h1 class="brand-title">WhereIsHere</h1>
+          <span class="brand-sub">Route Geocode Drift Auditor</span>
+        </div>
+      </div>
+
+      <nav class="mode-nav" aria-label="Workspace views">
+        <button
+          id="nav-quick-btn"
+          class="nav-tab is-active"
+          type="button"
+          data-view="quick"
+          aria-pressed="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <line x1="22" y1="12" x2="18" y2="12" />
+            <line x1="6" y1="12" x2="2" y2="12" />
+            <line x1="12" y1="6" x2="12" y2="2" />
+            <line x1="12" y1="22" x2="12" y2="18" />
+          </svg>
+          Quick Checker
+        </button>
+        <button
+          id="nav-csv-btn"
+          class="nav-tab"
+          type="button"
+          data-view="csv"
+          aria-pressed="false"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <line x1="8" y1="13" x2="16" y2="13" />
+            <line x1="8" y1="17" x2="16" y2="17" />
+          </svg>
+          CSV Batch Audit
+          <span id="nav-csv-count" class="nav-count is-hidden">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <button
+        id="api-status-btn"
+        class="status-indicator is-missing"
+        type="button"
+        title="Configure HERE API Key in Settings"
+      >
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="api-status-label">HERE API Key Not Set</span>
+      </button>
+      <button id="open-settings-btn" class="btn btn-secondary" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        Settings
+      </button>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ==================== QUICK CHECKER VIEW ==================== -->
+    <section id="view-quick" class="workspace-view is-active" aria-label="Quick Coordinate Checker">
+      <div class="quick-layout">
+        <div class="quick-sidebar">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Route Planner Coordinates</h2>
+                <p class="panel-desc">Paste any combined lat/long string, DMS, or map URL — it splits automatically.</p>
+              </div>
+              <div class="example-picker">
+                <label class="sr-only" for="quick-example-select">Load example</label>
+                <select id="quick-example-select" class="select-compact" aria-label="Load quick check example">
+                  <option value="">Examples…</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="smart-paste-box">
+              <label class="field-label" for="quick-smart-paste">Quick Paste (Grab &amp; Split)</label>
+              <div class="input-with-btn">
+                <input
+                  id="quick-smart-paste"
+                  class="input mono"
+                  type="text"
+                  placeholder="Paste e.g. 41.88, -87.63 or a maps.here.com / Google Maps URL"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button id="quick-clipboard-btn" class="btn btn-secondary btn-sm" type="button" title="Paste coordinates from clipboard">
+                  Paste
+                </button>
+              </div>
+              <div id="quick-grab-feedback" class="grab-feedback is-hidden" role="status" aria-live="polite"></div>
+            </div>
+
+            <div class="coord-split-grid">
+              <div class="field-group">
+                <div class="label-row">
+                  <label class="field-label" for="quick-lat">Latitude</label>
+                  <button id="copy-lat-btn" class="link-btn" type="button">Copy</button>
+                </div>
+                <input
+                  id="quick-lat"
+                  class="input mono coord-input"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="41.878876"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+
+              <button id="quick-swap-btn" class="swap-btn" type="button" title="Swap Latitude and Longitude" aria-label="Swap Latitude and Longitude">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9" />
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                  <polyline points="7 23 3 19 7 15" />
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                </svg>
+              </button>
+
+              <div class="field-group">
+                <div class="label-row">
+                  <label class="field-label" for="quick-lng">Longitude</label>
+                  <button id="copy-lng-btn" class="link-btn" type="button">Copy</button>
+                </div>
+                <input
+                  id="quick-lng"
+                  class="input mono coord-input"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="-87.635915"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+            </div>
+
+            <div class="coord-meta-row">
+              <span id="quick-precision-chip" class="meta-chip">Awaiting coordinates</span>
+              <div class="meta-actions">
+                <button id="copy-pair-btn" class="link-btn" type="button">Copy "lat, lng"</button>
+                <button id="quick-clear-btn" class="link-btn" type="button">Clear</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header compact">
+              <h2 class="panel-title">Compare Against</h2>
+            </div>
+
+            <div class="segmented" role="tablist" aria-label="Comparison method">
+              <button
+                id="qmode-forward"
+                class="seg-btn is-active"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                data-qmode="forward"
+              >
+                HERE Address
+              </button>
+              <button
+                id="qmode-reverse"
+                class="seg-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-qmode="reverse"
+              >
+                HERE Reverse
+              </button>
+              <button
+                id="qmode-direct"
+                class="seg-btn"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                data-qmode="direct"
+              >
+                2nd Coord Pair
+              </button>
+            </div>
+
+            <div id="qmode-panel-forward" class="qmode-panel">
+              <label class="field-label" for="quick-address">Route Stop Address</label>
+              <input
+                id="quick-address"
+                class="input"
+                type="text"
+                placeholder="e.g. 222 W Merchandise Mart Plaza, Chicago, IL 60654"
+                autocomplete="off"
+              />
+              <p class="field-hint">
+                Geocodes the address via HERE v7 and measures exact drift from your route planner coordinates.
+              </p>
+            </div>
+
+            <div id="qmode-panel-reverse" class="qmode-panel is-hidden">
+              <p class="field-hint">
+                Sends your route planner coordinates to HERE Reverse Geocode to pull the nearest official HERE address and measure the snap offset.
+              </p>
+            </div>
+
+            <div id="qmode-panel-direct" class="qmode-panel is-hidden">
+              <label class="field-label" for="quick-ref-paste">Reference / HERE Coordinate (Grab &amp; Split)</label>
+              <div class="input-with-btn">
+                <input
+                  id="quick-ref-paste"
+                  class="input mono"
+                  type="text"
+                  placeholder="Paste valid coords from maps.here.com"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button id="quick-ref-clipboard-btn" class="btn btn-secondary btn-sm" type="button">
+                  Paste
+                </button>
+              </div>
+              <div class="coord-split-grid two-col">
+                <div class="field-group">
+                  <label class="field-label" for="quick-ref-lat">HERE / Ref Lat</label>
+                  <input id="quick-ref-lat" class="input mono coord-input" type="text" placeholder="41.888460" spellcheck="false" />
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="quick-ref-lng">HERE / Ref Lng</label>
+                  <input id="quick-ref-lng" class="input mono coord-input" type="text" placeholder="-87.635440" spellcheck="false" />
+                </div>
+              </div>
+              <p class="field-hint">
+                Computes exact geodesic distance and malformation diagnostics instantly — works even without a HERE API key.
+              </p>
+            </div>
+
+            <div id="quick-alert" class="alert-banner is-hidden" role="alert"></div>
+
+            <div class="panel-actions">
+              <button id="quick-run-btn" class="btn btn-primary btn-full" type="button">
+                Compare Against HERE
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Result Summary -->
+          <div id="quick-result-panel" class="panel is-hidden" aria-live="polite">
+            <div class="result-hero">
+              <div>
+                <div class="result-eyebrow">Geocode Drift Distance</div>
+                <div class="result-distance-row">
+                  <span id="qr-distance-primary" class="result-distance mono">—</span>
+                  <span id="qr-severity-badge" class="severity-badge">—</span>
+                </div>
+                <div id="qr-distance-secondary" class="result-sub mono"></div>
+              </div>
+              <div class="bearing-box">
+                <span class="bearing-label">Offset Vector</span>
+                <span id="qr-bearing" class="bearing-val mono">—</span>
+              </div>
+            </div>
+
+            <div id="qr-diagnosis-box" class="diagnosis-card">
+              <div class="diagnosis-head">
+                <span id="qr-diagnosis-title" class="diagnosis-title">—</span>
+              </div>
+              <p id="qr-diagnosis-detail" class="diagnosis-detail"></p>
+            </div>
+
+            <div class="diff-block">
+              <div class="diff-header">
+                <span>Coordinate Precision Diff</span>
+                <span id="qr-point-type" class="muted-label"></span>
+              </div>
+              <div class="diff-rows mono">
+                <div class="diff-row">
+                  <span class="diff-tag tag-source">Route</span>
+                  <span id="qr-diff-source" class="diff-val"></span>
+                </div>
+                <div class="diff-row">
+                  <span class="diff-tag tag-here">HERE</span>
+                  <span id="qr-diff-here" class="diff-val"></span>
+                </div>
+              </div>
+              <div id="qr-delta-line" class="delta-line mono"></div>
+            </div>
+
+            <div id="qr-addresses" class="address-breakdown"></div>
+
+            <div id="qr-external-links" class="external-links"></div>
+          </div>
+
+          <!-- Recent Quick Checks -->
+          <div id="quick-history-panel" class="panel is-hidden">
+            <div class="panel-header compact">
+              <h3 class="panel-title-sm">Recent Quick Checks</h3>
+              <button id="clear-history-btn" class="link-btn" type="button">Clear</button>
+            </div>
+            <ul id="quick-history-list" class="history-list"></ul>
+          </div>
+        </div>
+
+        <div class="map-stage">
+          <div class="map-toolbar">
+            <div class="map-legend">
+              <span class="legend-item">
+                <span class="pin-swatch swatch-source"></span>
+                Route Planner
+              </span>
+              <span class="legend-item">
+                <span class="pin-swatch swatch-here"></span>
+                HERE Official
+              </span>
+              <span class="legend-item">
+                <span class="pin-swatch swatch-access"></span>
+                HERE Nav Access
+              </span>
+            </div>
+            <div class="map-controls-right">
+              <label class="sr-only" for="quick-basemap-select">Map layer</label>
+              <select id="quick-basemap-select" class="select-compact basemap-select" aria-label="Select map layer">
+                <option value="osm">OpenStreetMap</option>
+                <option value="here-day">HERE Day (API Key)</option>
+                <option value="here-logistics">HERE Logistics (API Key)</option>
+                <option value="here-satellite">HERE Satellite (API Key)</option>
+                <option value="topo">OpenTopoMap</option>
+              </select>
+              <button id="quick-fit-btn" class="btn btn-secondary btn-sm" type="button">Fit Points</button>
+            </div>
+          </div>
+          <div id="quick-map" class="map-canvas" role="region" aria-label="Quick checker comparison map"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CSV BATCH AUDIT VIEW ==================== -->
+    <section id="view-csv" class="workspace-view" aria-label="CSV Batch Auditor">
+      <div class="csv-layout">
+        <!-- Upload & Mapping Panel -->
+        <div id="csv-setup-panel" class="panel csv-setup-panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">CSV Route Geocode Audit</h2>
+              <p class="panel-desc">Upload a CSV export from your route planner to measure drift against HERE's official geocodes across every stop.</p>
+            </div>
+            <div class="setup-top-actions">
+              <button id="load-sample-csv-btn" class="btn btn-secondary btn-sm" type="button">
+                Load Sample Route CSV
+              </button>
+              <button id="toggle-mapper-btn" class="btn btn-ghost btn-sm is-hidden" type="button">
+                Collapse Setup
+              </button>
+            </div>
+          </div>
+
+          <div id="csv-setup-body">
+            <div id="csv-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload CSV file">
+              <input id="csv-file-input" type="file" accept=".csv,text/csv,.tsv,.txt" class="sr-only" />
+              <div class="dropzone-inner">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                  <polyline points="17 8 12 3 7 8" />
+                  <line x1="12" y1="3" x2="12" y2="15" />
+                </svg>
+                <div class="dropzone-text">
+                  <strong>Drop a route CSV here</strong> or <span class="dropzone-link">browse files</span>
+                </div>
+                <div class="dropzone-sub">
+                  Supports separate Lat/Lng columns or a single combined coordinate column, plus single or split address columns.
+                </div>
+              </div>
+            </div>
+
+            <!-- Column Mapping & Options (shown once CSV is loaded) -->
+            <div id="csv-mapper-section" class="mapper-section is-hidden">
+              <div class="file-banner">
+                <div class="file-banner-left">
+                  <span id="csv-filename" class="file-name mono">route.csv</span>
+                  <span id="csv-row-summary" class="file-meta">0 rows · 0 columns</span>
+                </div>
+                <button id="csv-reset-file-btn" class="link-btn" type="button">Choose another file</button>
+              </div>
+
+              <div class="mapper-grid">
+                <div class="field-group">
+                  <label class="field-label" for="map-col-id">Stop ID / Label (Optional)</label>
+                  <select id="map-col-id" class="select"></select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="map-coord-mode">Source Coordinates Format</label>
+                  <select id="map-coord-mode" class="select">
+                    <option value="separate">Separate Lat &amp; Lng Columns</option>
+                    <option value="combined">Combined Coordinates Column (Auto-Split)</option>
+                  </select>
+                </div>
+
+                <div id="map-separate-coords" class="mapper-subgrid">
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-lat">Route Latitude</label>
+                    <select id="map-col-lat" class="select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-lng">Route Longitude</label>
+                    <select id="map-col-lng" class="select"></select>
+                  </div>
+                </div>
+
+                <div id="map-combined-coords" class="field-group is-hidden">
+                  <label class="field-label" for="map-col-combined">Combined Coordinate Column</label>
+                  <select id="map-col-combined" class="select"></select>
+                </div>
+
+                <div class="field-group">
+                  <label class="field-label" for="map-compare-mode">Comparison Source</label>
+                  <select id="map-compare-mode" class="select">
+                    <option value="forward-single">HERE Forward Geocode (Single Address Column)</option>
+                    <option value="forward-multi">HERE Forward Geocode (Street / City / State / Zip)</option>
+                    <option value="reverse">HERE Reverse Geocode (Coords Only)</option>
+                    <option value="direct">Reference Lat/Lng Columns in CSV (No API Key)</option>
+                  </select>
+                </div>
+
+                <div id="map-addr-single" class="field-group">
+                  <label class="field-label" for="map-col-address">Address Column</label>
+                  <select id="map-col-address" class="select"></select>
+                </div>
+
+                <div id="map-addr-multi" class="mapper-multi-addr is-hidden">
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-street">Street</label>
+                    <select id="map-col-street" class="select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-city">City</label>
+                    <select id="map-col-city" class="select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-state">State</label>
+                    <select id="map-col-state" class="select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-zip">Postal Code</label>
+                    <select id="map-col-zip" class="select"></select>
+                  </div>
+                </div>
+
+                <div id="map-ref-coords" class="mapper-subgrid is-hidden">
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-ref-lat">Reference / HERE Lat</label>
+                    <select id="map-col-ref-lat" class="select"></select>
+                  </div>
+                  <div class="field-group">
+                    <label class="field-label" for="map-col-ref-lng">Reference / HERE Lng</label>
+                    <select id="map-col-ref-lng" class="select"></select>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mapper-options-bar">
+                <label class="checkbox-label">
+                  <input id="opt-reverse-on-drift" type="checkbox" checked />
+                  <span>Reverse-geocode drifted stops on HERE (shows where bad coordinates landed)</span>
+                </label>
+              </div>
+
+              <!-- Preview of first 3 rows -->
+              <div class="preview-strip">
+                <div class="preview-title">Mapping Preview (First 3 Rows)</div>
+                <div class="table-scroll compact">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th>#</th>
+                        <th>Stop</th>
+                        <th>Parsed Source Coords</th>
+                        <th>Target Input</th>
+                      </tr>
+                    </thead>
+                    <tbody id="csv-preview-body"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div id="csv-alert" class="alert-banner is-hidden" role="alert"></div>
+
+              <div class="batch-action-bar">
+                <button id="csv-start-btn" class="btn btn-primary" type="button">
+                  Run Geocode Audit
+                </button>
+                <button id="csv-pause-btn" class="btn btn-secondary is-hidden" type="button">
+                  Pause
+                </button>
+                <button id="csv-cancel-btn" class="btn btn-danger-ghost is-hidden" type="button">
+                  Cancel
+                </button>
+                <button id="csv-retry-btn" class="btn btn-secondary is-hidden" type="button">
+                  Retry Failed
+                </button>
+
+                <div id="csv-progress-wrap" class="progress-wrap is-hidden">
+                  <div class="progress-meta">
+                    <span id="csv-progress-text">Processing…</span>
+                    <span id="csv-progress-pct" class="mono">0%</span>
+                  </div>
+                  <div class="progress-track">
+                    <div id="csv-progress-bar" class="progress-fill" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Results Workspace (KPIs + Table + Map/Inspector) -->
+        <div id="csv-results-workspace" class="csv-results-workspace is-hidden">
+          <div class="kpi-strip" aria-label="Audit summary metrics">
+            <div class="kpi-card">
+              <span class="kpi-label">Audited</span>
+              <strong id="kpi-total" class="kpi-value mono">0</strong>
+            </div>
+            <div class="kpi-card is-critical">
+              <span class="kpi-label">Critical (<span id="kpi-crit-thresh">&ge;1.0 mi</span>)</span>
+              <strong id="kpi-critical" class="kpi-value mono">0</strong>
+            </div>
+            <div class="kpi-card is-warning">
+              <span class="kpi-label">Warning (<span id="kpi-warn-thresh">&ge;0.25 mi</span>)</span>
+              <strong id="kpi-warning" class="kpi-value mono">0</strong>
+            </div>
+            <div class="kpi-card is-ok">
+              <span class="kpi-label">Aligned</span>
+              <strong id="kpi-ok" class="kpi-value mono">0</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Max Drift</span>
+              <strong id="kpi-max" class="kpi-value mono">—</strong>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Malformations</span>
+              <strong id="kpi-malformed" class="kpi-value mono">0</strong>
+            </div>
+          </div>
+
+          <div class="csv-split">
+            <!-- Left: Filterable Results Table -->
+            <div class="panel csv-table-panel">
+              <div class="table-controls">
+                <div class="filter-pills" role="group" aria-label="Filter results">
+                  <button class="filter-pill is-active" type="button" data-filter="all">All</button>
+                  <button class="filter-pill" type="button" data-filter="critical">Critical</button>
+                  <button class="filter-pill" type="button" data-filter="warning">Warning</button>
+                  <button class="filter-pill" type="button" data-filter="malformed">Malformed</button>
+                  <button class="filter-pill" type="button" data-filter="ok">Aligned</button>
+                  <button class="filter-pill" type="button" data-filter="error">Errors</button>
+                </div>
+
+                <div class="table-controls-right">
+                  <label class="sr-only" for="csv-search-input">Search stops</label>
+                  <input
+                    id="csv-search-input"
+                    class="input input-sm"
+                    type="search"
+                    placeholder="Filter stop, address, diagnosis…"
+                  />
+                  <label class="sr-only" for="csv-sort-select">Sort by</label>
+                  <select id="csv-sort-select" class="select-compact" aria-label="Sort results">
+                    <option value="drift-desc">Drift (Largest First)</option>
+                    <option value="drift-asc">Drift (Smallest First)</option>
+                    <option value="row-asc">Original CSV Order</option>
+                    <option value="id-asc">Stop ID (A–Z)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="export-bar">
+                <span id="csv-showing-count" class="muted-label">Showing 0 rows</span>
+                <div class="export-actions">
+                  <button id="export-all-csv-btn" class="btn btn-secondary btn-sm" type="button">Export Enriched CSV</button>
+                  <button id="export-flagged-csv-btn" class="btn btn-secondary btn-sm" type="button">Export Flagged CSV</button>
+                  <button id="export-json-btn" class="btn btn-secondary btn-sm" type="button">JSON Report</button>
+                </div>
+              </div>
+
+              <div class="table-scroll main-table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Stop</th>
+                      <th>Drift</th>
+                      <th>Diagnosis</th>
+                      <th>Route Coords</th>
+                      <th>HERE Official</th>
+                      <th>Address / Match</th>
+                    </tr>
+                  </thead>
+                  <tbody id="csv-results-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right: Audit Map + Selected Stop Inspector -->
+            <div class="csv-map-col">
+              <div class="map-stage csv-map-stage">
+                <div class="map-toolbar">
+                  <div class="segmented segmented-sm">
+                    <button id="csv-map-selected-btn" class="seg-btn is-active" type="button" data-mapmode="selected">
+                      Selected Stop
+                    </button>
+                    <button id="csv-map-all-btn" class="seg-btn" type="button" data-mapmode="all">
+                      All Drift Vectors
+                    </button>
+                  </div>
+                  <div class="map-controls-right">
+                    <label class="sr-only" for="csv-basemap-select">Audit map layer</label>
+                    <select id="csv-basemap-select" class="select-compact basemap-select" aria-label="Select audit map layer">
+                      <option value="osm">OpenStreetMap</option>
+                      <option value="here-day">HERE Day (API Key)</option>
+                      <option value="here-logistics">HERE Logistics (API Key)</option>
+                      <option value="here-satellite">HERE Satellite (API Key)</option>
+                      <option value="topo">OpenTopoMap</option>
+                    </select>
+                    <button id="csv-fit-btn" class="btn btn-secondary btn-sm" type="button">Fit</button>
+                  </div>
+                </div>
+                <div id="csv-map" class="map-canvas" role="region" aria-label="Batch audit drift map"></div>
+              </div>
+
+              <div id="csv-stop-inspector" class="panel stop-inspector">
+                <div class="inspector-empty">
+                  Select any row in the audit table to inspect coordinate digit diffs, malformation diagnosis, and map links.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== SETTINGS DRAWER ==================== -->
+  <div id="settings-backdrop" class="drawer-backdrop is-hidden" aria-hidden="true"></div>
+  <aside
+    id="settings-drawer"
+    class="settings-drawer is-hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="settings-title"
+  >
+    <div class="drawer-header">
+      <div>
+        <h2 id="settings-title" class="drawer-title">Settings</h2>
+        <p class="drawer-sub">HERE API credentials and drift audit thresholds</p>
+      </div>
+      <button id="close-settings-btn" class="icon-btn" type="button" aria-label="Close settings">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="settings-section">
+        <h3 class="settings-heading">HERE Developer API Key</h3>
+        <p class="settings-copy">
+          Your API key is stored locally in this browser only and forwarded per-request to HERE Geocoding &amp; Search API v7.
+          Get a free key (250k requests/month) at
+          <a href="https://platform.here.com" target="_blank" rel="noopener noreferrer">platform.here.com</a>.
+        </p>
+
+        <label class="field-label" for="settings-api-key">HERE REST API Key</label>
+        <div class="input-with-btn">
+          <input
+            id="settings-api-key"
+            class="input mono"
+            type="password"
+            placeholder="Paste your HERE API key…"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button id="toggle-key-vis-btn" class="btn btn-secondary btn-sm" type="button">Show</button>
+        </div>
+
+        <div class="settings-key-actions">
+          <button id="save-key-btn" class="btn btn-primary btn-sm" type="button">Save Key</button>
+          <button id="test-key-btn" class="btn btn-secondary btn-sm" type="button">Test Connection</button>
+          <button id="clear-key-btn" class="btn btn-ghost btn-sm" type="button">Clear</button>
+        </div>
+
+        <div id="settings-key-status" class="key-test-status is-hidden" role="status" aria-live="polite"></div>
+      </div>
+
+      <hr class="divider" />
+
+      <div class="settings-section">
+        <h3 class="settings-heading">Drift Thresholds &amp; Units</h3>
+
+        <div class="settings-grid">
+          <div class="field-group">
+            <label class="field-label" for="settings-units">Distance Units</label>
+            <select id="settings-units" class="select">
+              <option value="imperial">Miles &amp; Feet (US)</option>
+              <option value="metric">Kilometers &amp; Meters</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="settings-target-point">HERE Target Coordinate</label>
+            <select id="settings-target-point" class="select">
+              <option value="position">Rooftop / Display Position</option>
+              <option value="access">Road Navigation Access Point</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="settings-warn-miles">Warning Threshold (mi)</label>
+            <input id="settings-warn-miles" class="input mono" type="number" step="0.05" min="0.01" max="50" value="0.25" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="settings-crit-miles">Critical Threshold (mi)</label>
+            <input id="settings-crit-miles" class="input mono" type="number" step="0.1" min="0.05" max="100" value="1.0" />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="settings-concurrency">Batch Concurrency</label>
+            <select id="settings-concurrency" class="select">
+              <option value="2">2 requests (gentle)</option>
+              <option value="4" selected>4 requests (balanced)</option>
+              <option value="6">6 requests (fast)</option>
+              <option value="8">8 requests (high throughput)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="drawer-footer">
+      <button id="save-settings-btn" class="btn btn-primary btn-full" type="button">
+        Save Preferences
+      </button>
+    </div>
+  </aside>
+
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="/vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

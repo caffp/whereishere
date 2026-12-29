@@ -1,0 +1,16 @@
+{
+  "name": "whereishere",
+  "version": "1.0.0",
+  "description": "Route planner geocode drift & malformation auditor powered by HERE Geocoding & Search API v7",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "leaflet": "^1.9.4"
+  }
+}
