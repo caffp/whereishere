@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WhereIsHere — Route Geocode Drift &amp; HERE Verification Auditor</title>
+  <title>WhereIsHere: Route Geocode Drift &amp; HERE Verification Auditor</title>
   <meta
     name="description"
     content="Audit route planner lat/long coordinates against HERE Maps official geocodes, detect coordinate malformation and drift distance, and split clipboard coordinates automatically."
@@ -101,7 +101,7 @@
             <div class="panel-header">
               <div>
                 <h2 class="panel-title">Route Planner Coordinates</h2>
-                <p class="panel-desc">Paste any combined lat/long string, DMS, or map URL — it splits automatically.</p>
+                <p class="panel-desc">Paste any combined lat/long string, DMS, or map URL, and it splits automatically.</p>
               </div>
               <div class="example-picker">
                 <label class="sr-only" for="quick-example-select">Load example</label>
@@ -265,7 +265,7 @@
                 </div>
               </div>
               <p class="field-hint">
-                Computes exact geodesic distance and malformation diagnostics instantly — works even without a HERE API key.
+                Computes exact geodesic distance and malformation diagnostics instantly, even without a HERE API key.
               </p>
             </div>
 
@@ -284,20 +284,20 @@
               <div>
                 <div class="result-eyebrow">Geocode Drift Distance</div>
                 <div class="result-distance-row">
-                  <span id="qr-distance-primary" class="result-distance mono">—</span>
-                  <span id="qr-severity-badge" class="severity-badge">—</span>
+                  <span id="qr-distance-primary" class="result-distance mono">-</span>
+                  <span id="qr-severity-badge" class="severity-badge">-</span>
                 </div>
                 <div id="qr-distance-secondary" class="result-sub mono"></div>
               </div>
               <div class="bearing-box">
                 <span class="bearing-label">Offset Vector</span>
-                <span id="qr-bearing" class="bearing-val mono">—</span>
+                <span id="qr-bearing" class="bearing-val mono">-</span>
               </div>
             </div>
 
             <div id="qr-diagnosis-box" class="diagnosis-card">
               <div class="diagnosis-head">
-                <span id="qr-diagnosis-title" class="diagnosis-title">—</span>
+                <span id="qr-diagnosis-title" class="diagnosis-title">-</span>
               </div>
               <p id="qr-diagnosis-detail" class="diagnosis-detail"></p>
             </div>
@@ -568,7 +568,7 @@
             </div>
             <div class="kpi-card">
               <span class="kpi-label">Max Drift</span>
-              <strong id="kpi-max" class="kpi-value mono">—</strong>
+              <strong id="kpi-max" class="kpi-value mono">-</strong>
             </div>
             <div class="kpi-card">
               <span class="kpi-label">Malformations</span>

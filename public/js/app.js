@@ -128,7 +128,7 @@ async function safeFetchJson(url, options) {
 
 /**
  * Pure client-side geodesic comparison & malformation diagnosis for Direct Mode
- * (2nd Coord Pair & Offline Reference CSV) — instant, zero latency, offline-capable.
+ * (2nd Coord Pair & Offline Reference CSV): instant, zero latency, offline-capable.
  */
 function computeDirectComparisonLocal({
   sourceLat,
@@ -478,12 +478,12 @@ function renderQuickResult(data, meta = {}) {
     $('qr-distance-secondary').textContent = data.error || 'HERE returned no results.';
     $('qr-severity-badge').className = 'severity-badge is-error';
     $('qr-severity-badge').textContent = 'Not Found';
-    $('qr-bearing').textContent = '—';
+    $('qr-bearing').textContent = '-';
     $('qr-diagnosis-box').className = 'diagnosis-card is-warning';
     $('qr-diagnosis-title').textContent = 'Unmatched Query';
     $('qr-diagnosis-detail').textContent = data.error || 'Check address formatting or try reverse lookup.';
-    $('qr-diff-source').textContent = data.source ? `${data.source.lat}, ${data.source.lng}` : '—';
-    $('qr-diff-here').textContent = '—';
+    $('qr-diff-source').textContent = data.source ? `${data.source.lat}, ${data.source.lng}` : '-';
+    $('qr-diff-here').textContent = '-';
     $('qr-delta-line').textContent = '';
     $('qr-addresses').innerHTML = '';
     $('qr-external-links').innerHTML = '';
@@ -773,7 +773,7 @@ function populateSelect(selectEl, headers, selectedValue = '', allowBlank = true
   if (allowBlank) {
     const opt = document.createElement('option');
     opt.value = '';
-    opt.textContent = '— None —';
+    opt.textContent = '(None)';
     selectEl.appendChild(opt);
   }
   for (const h of headers) {
@@ -1213,7 +1213,7 @@ function renderCsvKpis() {
   $('kpi-critical').textContent = critical.toLocaleString();
   $('kpi-warning').textContent = warning.toLocaleString();
   $('kpi-ok').textContent = ok.toLocaleString();
-  $('kpi-max').textContent = matched.length ? formatDistance(maxMeters, state.prefs.units) : '—';
+  $('kpi-max').textContent = matched.length ? formatDistance(maxMeters, state.prefs.units) : '-';
   $('kpi-malformed').textContent = malformed.toLocaleString();
 
   $('kpi-crit-thresh').textContent = `≥${state.prefs.criticalMiles} mi`;
@@ -1306,12 +1306,12 @@ function renderCsvTable() {
           `<span class="severity-badge is-${escapeHtml(c.severity)}" style="margin-top:3px">${escapeHtml(c.bearingCardinal)}</span>` +
         `</td>` +
         `<td>` +
-          `<span class="diag-chip is-${escapeHtml(diagSev)}">${escapeHtml(diag?.label || '—')}</span>` +
+          `<span class="diag-chip is-${escapeHtml(diagSev)}">${escapeHtml(diag?.label || '-')}</span>` +
         `</td>` +
         `<td class="mono" style="white-space:nowrap">${src.lat.toFixed(5)}, ${src.lng.toFixed(5)}</td>` +
         `<td class="mono" style="white-space:nowrap">${tgt.lat.toFixed(5)}, ${tgt.lng.toFixed(5)}</td>` +
         `<td>` +
-          `<div class="cell-sub" style="color:var(--ink-primary);font-weight:500" title="${escapeHtml(row.result.here?.title || row.inputAddress)}">${escapeHtml(row.result.here?.title || row.inputAddress || '—')}</div>` +
+          `<div class="cell-sub" style="color:var(--ink-primary);font-weight:500" title="${escapeHtml(row.result.here?.title || row.inputAddress)}">${escapeHtml(row.result.here?.title || row.inputAddress || '-')}</div>` +
           (row.result.sourceReverse?.title
             ? `<div class="cell-sub" title="${escapeHtml(row.result.sourceReverse.title)}">Landed: ${escapeHtml(row.result.sourceReverse.title)}</div>`
             : '') +
@@ -1646,7 +1646,7 @@ function wireQuickCheckerEvents() {
       $('quick-smart-paste').value = text.trim();
       applyGrabbedCoords(text, 'source');
     } catch {
-      showToast('Clipboard read blocked by browser — press Ctrl/Cmd+V inside the box.');
+      showToast('Clipboard read blocked by browser. Press Ctrl/Cmd+V inside the box.');
       $('quick-smart-paste').focus();
     }
   });
@@ -1658,7 +1658,7 @@ function wireQuickCheckerEvents() {
       $('quick-ref-paste').value = text.trim();
       applyGrabbedCoords(text, 'ref');
     } catch {
-      showToast('Clipboard read blocked — press Ctrl/Cmd+V inside the reference box.');
+      showToast('Clipboard read blocked. Press Ctrl/Cmd+V inside the reference box.');
       $('quick-ref-paste').focus();
     }
   });

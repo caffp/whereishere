@@ -130,7 +130,7 @@ export function diagnoseCoordinateDrift({
         code: 'PRECISION_TRUNCATION',
         severity: distMiles >= 0.25 ? 'critical' : 'warning',
         label: `Truncated to ${minDec} Decimal${minDec === 1 ? '' : 's'}`,
-        detail: `Source coordinates match HERE when ${matchTrunc ? 'truncated' : 'rounded'} to ${minDec} decimal places — causing a ${distMiles.toFixed(2)} mi shift.`
+        detail: `Source coordinates match HERE when ${matchTrunc ? 'truncated' : 'rounded'} to ${minDec} decimal places, causing a ${distMiles.toFixed(2)} mi shift.`
       });
     } else if (minDec <= 2) {
       findings.push({
@@ -177,7 +177,7 @@ export function diagnoseCoordinateDrift({
     }
   }
 
-  // 7. Single-axis drift (lat matches closely, only lng drifted — or vice versa)
+  // 7. Single-axis drift (lat matches closely, only lng drifted, or vice versa)
   const latDiff = Math.abs(sourceLat - hereLat);
   const lngDiff = Math.abs(sourceLng - hereLng);
   if (distMeters > 200 && findings.length === 0) {
@@ -186,14 +186,14 @@ export function diagnoseCoordinateDrift({
         code: 'LONGITUDE_CORRUPTION',
         severity: distMiles >= 1 ? 'critical' : 'warning',
         label: 'Longitude-Only Drift',
-        detail: `Latitude matches HERE closely (Δ${latDiff.toFixed(5)}°), while longitude shifted by Δ${lngDiff.toFixed(5)}° — classic string/digit corruption.`
+        detail: `Latitude matches HERE closely (Δ${latDiff.toFixed(5)}°), while longitude shifted by Δ${lngDiff.toFixed(5)}° (typical of string/digit corruption).`
       });
     } else if (lngDiff < 0.0005 && latDiff > 0.005) {
       findings.push({
         code: 'LATITUDE_CORRUPTION',
         severity: distMiles >= 1 ? 'critical' : 'warning',
         label: 'Latitude-Only Drift',
-        detail: `Longitude matches HERE closely (Δ${lngDiff.toFixed(5)}°), while latitude shifted by Δ${latDiff.toFixed(5)}° — classic string/digit corruption.`
+        detail: `Longitude matches HERE closely (Δ${lngDiff.toFixed(5)}°), while latitude shifted by Δ${latDiff.toFixed(5)}° (typical of string/digit corruption).`
       });
     }
   }
@@ -222,7 +222,7 @@ export function diagnoseCoordinateDrift({
         code: 'MAJOR_GEOCODE_DRIFT',
         severity: 'critical',
         label: 'Severe Drift (> 1 mi)',
-        detail: 'Significant offset with no simple sign/swap pattern — likely ZIP/city centroid fallback or corrupted pipeline mapping.'
+        detail: 'Significant offset with no simple sign/swap pattern; likely a ZIP/city centroid fallback or corrupted pipeline mapping.'
       });
     } else if (distMiles >= 0.25) {
       findings.push({

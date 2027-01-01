@@ -447,7 +447,7 @@ export function createApp() {
           );
           sourceReverse = normalizeHereItem(srcRevData?.items?.[0]);
         } catch {
-          // Best effort — don't fail the primary comparison if secondary reverse lookup fails
+          // Best effort: don't fail the primary comparison if secondary reverse lookup fails
         }
       }
 

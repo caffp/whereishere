@@ -62,7 +62,7 @@ export function distanceBreakdown(meters) {
  * @param {'imperial'|'metric'} units
  */
 export function formatDistance(meters, units = 'imperial') {
-  if (!Number.isFinite(meters)) return '—';
+  if (!Number.isFinite(meters)) return '-';
   if (units === 'metric') {
     if (meters < 1000) return `${Math.round(meters).toLocaleString()} m`;
     const km = meters / 1000;

@@ -5,7 +5,7 @@
 ## What It Does
 
 1. **Quick Checker (Smart Clipboard "Grab & Split")**
-   - Paste any combined coordinate string (`41.88, -87.63`, tab-separated spreadsheet cells, `lat: ... lng: ...`, JSON, DMS `41°52'43.9"N 87°38'09.3"W`, or full `maps.here.com` / `wego.here.com` / Google Maps / OpenStreetMap URLs) into the Quick Paste field—or directly into either Latitude or Longitude—and it automatically grabs and splits them into separate validated values.
+   - Paste any combined coordinate string (`41.88, -87.63`, tab-separated spreadsheet cells, `lat: ... lng: ...`, JSON, DMS `41°52'43.9"N 87°38'09.3"W`, or full `maps.here.com` / `wego.here.com` / Google Maps / OpenStreetMap URLs) into the Quick Paste field, or directly into either Latitude or Longitude, and it automatically grabs and splits them into separate validated values.
    - Compare against HERE using **HERE Address Lookup** (forward geocode), **HERE Reverse Lookup** (coords only), or **2nd Coordinate Pair** (instant geodesic diff even without an API key).
    - Displays exact drift distance (`mi`/`ft` or `km`/`m`), compass offset vector, digit-by-digit coordinate diff highlighting, where the drifted route planner pin actually landed (via reverse geocode), and clickable links to `maps.here.com` and Google Maps.
 
